@@ -1,11 +1,5 @@
-# Data files (too large for GitHub)
+# Raw data (too large / not needed for deployment)
 data/raw/*.csv
-data/processed/*.csv
-*.csv
-
-# Keep the directory structure
-!data/raw/.gitkeep
-!data/processed/.gitkeep
 
 # Python
 __pycache__/
@@ -21,10 +15,6 @@ env/
 # Jupyter Notebooks
 .ipynb_checkpoints/
 
-# Model files
-backend/model/*.pkl
-backend/model/*.joblib
-
 # OS files
 .DS_Store
 Thumbs.db
@@ -35,3 +25,7 @@ Thumbs.db
 
 # Environment variables
 .env
+
+# Keep these directories
+!data/raw/.gitkeep
+!data/processed/.gitkeep
