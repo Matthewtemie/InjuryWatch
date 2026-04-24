@@ -1,0 +1,28 @@
+# Data Collection
+requests
+beautifulsoup4
+lxml
+soccerdata
+
+# Data Processing
+pandas
+numpy
+
+# Fuzzy matching (for merging FBref + Transfermarkt player names)
+fuzzywuzzy
+python-Levenshtein
+
+# ML & Modeling (for later phases)
+scikit-learn
+xgboost
+imbalanced-learn
+joblib
+
+# Visualization
+matplotlib
+seaborn
+
+# Backend (for later phases)
+flask
+flask-cors
+gunicorn

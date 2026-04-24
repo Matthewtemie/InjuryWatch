@@ -1,0 +1,37 @@
+# Data files (too large for GitHub)
+data/raw/*.csv
+data/processed/*.csv
+*.csv
+
+# Keep the directory structure
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.eggs/
+venv/
+env/
+.venv/
+
+# Jupyter Notebooks
+.ipynb_checkpoints/
+
+# Model files
+backend/model/*.pkl
+backend/model/*.joblib
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Environment variables
+.env
