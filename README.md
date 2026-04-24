@@ -1,128 +1,96 @@
-# ⚡ InjuryWatch
+# ⚽ InjuryWatch
 
-**Premier League Player Injury Risk Predictor** — A machine learning application that predicts the likelihood of Premier League players suffering major injuries (90+ days missed) based on physical attributes, workload metrics, and historical injury data.
+**Live App:** [injurywatch.onrender.com](https://injurywatch.onrender.com/)
 
-![Python](https://img.shields.io/badge/Python-3.11-blue)
-![Flask](https://img.shields.io/badge/Flask-3.0-green)
-![XGBoost](https://img.shields.io/badge/XGBoost-ML-orange)
-![scikit-learn](https://img.shields.io/badge/scikit--learn-1.4-yellow)
+I built InjuryWatch to answer a question I've always had as a football fan — can we actually predict which Premier League players are most likely to pick up serious injuries? Turns out, with the right data and a bit of machine learning, we can get pretty close.
 
-## 📊 Model Performance
+The app takes real player data (workload, physical attributes, injury history) and runs it through an XGBoost model to flag players at high risk of missing 90+ days to injury. It covers all 574 players in the 2024-25 Premier League season.
+
+## How it works
+
+I trained models on 660 player-season records from 2016-2020, sourced from Kaggle datasets that combine FBref performance stats with Transfermarkt injury histories. After comparing Logistic Regression, KNN, Random Forest, and XGBoost head-to-head, XGBoost came out on top across every metric.
+
+The model looks at 28 features per player. The biggest predictor turned out to be **squad appearances** — players who are frequently left out of matchday squads are far more likely to suffer major injuries, which makes sense since they're often already carrying knocks. Historical injury record and previous season injuries were the next strongest signals.
+
+For the 2024-25 predictions, I matched current FBref player stats with historical injury data where available (131 players had direct matches), and used training data medians as sensible defaults for the rest.
+
+## Results
 
 | Metric | Score |
 |--------|-------|
-| **Accuracy** | 82.6% |
-| **Precision** | 70.7% |
-| **Recall** | 72.5% |
-| **F1 Score** | 71.6% |
-| **AUC-ROC** | 88.6% |
+| Accuracy | 82.6% |
+| Precision | 70.7% |
+| Recall | 72.5% |
+| F1 Score | 71.6% |
+| AUC-ROC | 88.6% |
 
-## 🔍 Key Findings
+The model correctly flags players like Michail Antonio, Callum Wilson, and Ben Davies as high risk — all well-known for recurring injury problems. On the flip side, consistently available players like Mohamed Salah, Erling Haaland, and Bruno Guimarães score very low risk.
 
-The **top 3 injury risk factors** discovered by the model:
+## What I used
 
-1. **Squad Appearances** — Players with fewer squad selections are at significantly higher risk, suggesting they may already be carrying minor injuries
-2. **Career Days Injured** — Historical injury record is the second strongest predictor of future injuries
-3. **Previous Season Injury** — Players who suffered significant injuries last season face elevated risk
+- **Python** for everything — data prep, modeling, backend
+- **XGBoost** as the final model (beat Random Forest, Logistic Regression, and KNN)
+- **scikit-learn** for preprocessing, scaling, cross-validation, and evaluation
+- **SMOTE** to handle class imbalance in the training data
+- **Flask** for the REST API
+- **HTML/CSS/JS** for the frontend dashboard
+- **Render** for deployment
 
-## 🏗️ Tech Stack
-
-- **ML Models**: Logistic Regression, KNN, Random Forest, XGBoost (winner)
-- **Backend**: Python, Flask, scikit-learn, XGBoost
-- **Frontend**: HTML/CSS/JavaScript
-- **Data**: Kaggle datasets (FBref player stats + Transfermarkt injury records)
-- **Deployment**: Render
-
-## 📁 Project Structure
-
-```
-InjuryWatch/
-├── backend/
-│   ├── app.py              # Flask API server
-│   └── model/
-│       ├── injury_model.pkl # Trained XGBoost model
-│       ├── scaler.pkl       # StandardScaler
-│       └── feature_cols.pkl # Feature column names
-├── frontend/
-│   └── index.html           # Dashboard UI
-├── data/
-│   ├── raw/                 # Source datasets (not in repo)
-│   ├── processed/           # Cleaned data (not in repo)
-│   └── scrapers/            # Data collection scripts
-├── notebooks/
-│   └── plots/               # Visualization outputs
-├── train_model.py           # ML pipeline script
-├── requirements.txt
-├── Procfile                 # Render deployment
-└── README.md
-```
-
-## 🚀 Setup & Run Locally
-
-### 1. Clone and install
+## Running it yourself
 
 ```bash
 git clone https://github.com/Matthewtemie/InjuryWatch.git
 cd InjuryWatch
 python -m venv venv
-venv\Scripts\activate          # Windows
+venv\Scripts\activate
 pip install -r requirements.txt
-```
 
-### 2. Download datasets
-
-Place these CSV files in `data/raw/`:
-- [Football Player Injury Data](https://www.kaggle.com/datasets/kolambekalpesh/football-player-injury-data) (primary dataset)
-- [Player Injuries Impact](https://www.kaggle.com/datasets/amritbiswas007/player-injuries-and-team-performance-dataset)
-
-### 3. Train the model
-
-```bash
+# Train the model
 python train_model.py
-```
 
-This runs the complete ML pipeline: data cleaning → feature engineering → model training → evaluation → saves model artifacts.
+# Prepare 2024-25 player predictions
+python prepare_current_season.py
 
-### 4. Run the app
-
-```bash
+# Start the app
 cd backend
 python app.py
 ```
 
-Open `http://localhost:5000` in your browser.
+Then open `http://localhost:5000`.
 
-## 📡 API Endpoints
+## Project structure
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/health` | Health check |
-| POST | `/api/predict` | Predict risk for a player |
-| GET | `/api/players` | Get all players with risk scores |
-| GET | `/api/feature-importance` | Feature importance rankings |
-| GET | `/api/stats` | Model performance metrics |
-
-### Example: Predict endpoint
-
-```bash
-curl -X POST http://localhost:5000/api/predict \
-  -H "Content-Type: application/json" \
-  -d '{"age": 28, "height_cm": 180, "weight_kg": 76, "bmi": 23.5, ...}'
+```
+InjuryWatch/
+├── backend/
+│   ├── app.py                  # Flask API + serves frontend
+│   └── model/                  # Trained model artifacts
+├── frontend/
+│   └── index.html              # Dashboard UI
+├── data/
+│   ├── raw/                    # Source datasets
+│   ├── processed/              # Cleaned data ready for predictions
+│   └── scrapers/               # Data collection scripts
+├── notebooks/plots/            # Visualizations from model training
+├── train_model.py              # Full ML pipeline
+├── prepare_current_season.py   # Maps 2024-25 players to model features
+└── requirements.txt
 ```
 
-## 🧠 Methodology
+## API
 
-1. **Data**: 1,301 player-season records from 604 Premier League players (2016-2020), sourced from Kaggle
-2. **Feature Engineering**: 28 features including physical attributes (BMI, height), workload metrics (minutes/game, squad utilization), and historical injury patterns
-3. **Target Variable**: Binary classification — major injury defined as 90+ days missed in a season
-4. **Class Imbalance**: Handled with SMOTE oversampling on training data
-5. **Models Compared**: Logistic Regression, KNN, Random Forest, XGBoost
-6. **Winner**: XGBoost with highest F1 (0.716) and AUC-ROC (0.886)
+The backend exposes a few endpoints if you want to build on top of it:
 
-## ⚠️ Disclaimer
+- `GET /api/players` — all players with risk scores (supports `?position=Forward&sort=risk_desc&limit=50`)
+- `POST /api/predict` — predict risk for custom player stats
+- `GET /api/feature-importance` — ranked list of injury risk factors
+- `GET /api/stats` — model performance metrics
+- `GET /api/health` — health check
 
-This tool is for educational and analytical purposes only. It should not be used as the sole basis for medical, coaching, or player management decisions.
+## Disclaimer
 
-## 👤 Author
+This is an educational project. I built it to practice supervised ML techniques and deploy a real application. It should not be used for actual medical or coaching decisions — injury prediction is inherently uncertain and this model doesn't account for everything that goes into a player's fitness.
 
-**Matthew** — [GitHub](https://github.com/Matthewtemie) · Built as part of the #BuildInPublic daily coding challenge
+## About
+
+I'm Matthew, and I built this as part of my daily #BuildInPublic coding challenge. You can follow my progress  or check out my other projects on [GitHub](https://github.com/Matthewtemie).
